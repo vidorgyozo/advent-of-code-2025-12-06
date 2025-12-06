@@ -6,14 +6,50 @@ package org.example;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class App {
     public static void main(String[] args) {
-        final InputStream is = App.class.getClassLoader().getResourceAsStream("testinput.txt");
+        final InputStream is = App.class.getClassLoader().getResourceAsStream("input.txt");
         final BufferedReader br = new BufferedReader(new InputStreamReader(is));
         final String[] lines = br.lines().toArray(String[]::new);
-        for (int i = 0; i < lines.length; i++) {
-            System.out.println(lines[i]);
+        final int operands = lines.length - 1;
+        final Long[][] numbers = new Long[operands][];
+        for (int i = 0; i < operands; i++) {
+            Pattern pattern = Pattern.compile("\\d+");
+            Matcher matcher = pattern.matcher(lines[i]);
+            Long[] line =  matcher.results().map(MatchResult::group).map(Long::parseLong).toArray(Long[]::new);
+            System.out.println(Arrays.toString(line));
+            numbers[i] = line;
         }
+        final int problems = numbers[0].length;
+        Pattern pattern = Pattern.compile("\\S");
+        Matcher matcher = pattern.matcher(lines[operands]);
+        String[] operators =  matcher.results().map(MatchResult::group).toArray(String[]::new);
+        System.out.println(Arrays.toString(operators));
+        Long sum = 0L;
+        for(int i = 0; i < problems; i++){
+            BiFunction<Long, Long, Long> function;
+            if(operators[i].equals("+")){
+                function = (l1, l2) -> l1 + l2;
+            } else if(operators[i].equals("*")){
+                function = (l1, l2) -> l1 * l2;
+            } else {
+                throw new IllegalArgumentException("Operator " + operators[i] + " not recognized");
+            }
+            Long result = numbers[0][i];
+            for(int j = 1; j < operands; j++){
+                result = function.apply(result, numbers[j][i]);
+            }
+            sum += result;
+        }
+
+        System.out.println(sum);
     }
 }
